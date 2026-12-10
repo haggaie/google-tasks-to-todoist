@@ -7,6 +7,8 @@ from datetime import date, tzinfo
 from .dates import format_todoist_date, format_todoist_day, get_task_dates
 from .recurring_tasks import TaskPlan, plan_recurring_tasks
 
+FIELDNAMES = ['TYPE', 'CONTENT', 'DESCRIPTION', 'PRIORITY', 'INDENT', 'AUTHOR', 'RESPONSIBLE', 'DATE', 'DATE_LANG', 'TIMEZONE', 'DURATION', 'DURATION_UNIT', 'DEADLINE', 'DEADLINE_LANG']
+
 
 @dataclass
 class ExportOptions:
@@ -68,10 +70,10 @@ def map_google_tasks_to_todoist_tasks(tasks_data, options, recurrences=()):
         list: A list of dictionaries, where each dictionary represents a Todoist task.
     """
     tasks_to_export = []
-    
+
     # Create a dictionary for quick parent lookup
     task_dict = {task['id']: task for task in tasks_data}
-    
+
     # Add parent field to each task
     for task in tasks_data:
         if 'parent' not in task and task.get('id') in task_dict:
@@ -79,10 +81,10 @@ def map_google_tasks_to_todoist_tasks(tasks_data, options, recurrences=()):
                 if 'items' in potential_parent and task['id'] in [t['id'] for t in potential_parent['items']]:
                     task['parent'] = potential_parent['id']
                     break
-    
+
     # A dictionary to store the indent level of each task
     indent_levels = {}
-    
+
     # First, identify top-level tasks and assign indent level 1
     for task in tasks_data:
         if 'parent' not in task:
@@ -92,12 +94,12 @@ def map_google_tasks_to_todoist_tasks(tasks_data, options, recurrences=()):
     def get_indent_level(task_id):
         if task_id in indent_levels:
             return indent_levels[task_id]
-        
+
         task = task_dict.get(task_id)
         if not task or 'parent' not in task:
             # Should not happen if the logic is correct, but as a fallback
             return 1
-        
+
         parent_indent = get_indent_level(task['parent'])
         indent_levels[task_id] = parent_indent + 1
         return indent_levels[task_id]
@@ -118,7 +120,7 @@ def map_google_tasks_to_todoist_tasks(tasks_data, options, recurrences=()):
         if links:
             description = append_note(description, links)
         priority = options.starred_priority if task.get('starred') else options.non_starred_priority
-        
+
         indent = get_indent_level(task['id'])
 
         scheduled, due = get_task_dates(task)
@@ -179,8 +181,7 @@ def convert_google_tasks_to_todoist(input_file, options):
 
         if tasks_to_export:
             with open(csv_filename, 'w', newline='', encoding='utf-8') as csvfile:
-                fieldnames = ['TYPE', 'CONTENT', 'DESCRIPTION', 'PRIORITY', 'INDENT', 'AUTHOR', 'RESPONSIBLE', 'DATE', 'DATE_LANG', 'TIMEZONE', 'DURATION', 'DURATION_UNIT', 'DEADLINE', 'DEADLINE_LANG']
-                writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                writer = csv.DictWriter(csvfile, fieldnames=FIELDNAMES)
 
                 writer.writeheader()
                 writer.writerows(tasks_to_export)
