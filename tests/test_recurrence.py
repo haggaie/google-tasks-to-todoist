@@ -3,7 +3,7 @@ from itertools import islice
 
 import pytest
 
-from google_tasks_to_todoist.converter import map_google_tasks_to_todoist_tasks
+from google_tasks_to_todoist.converter import ExportOptions, map_google_tasks_to_todoist_tasks
 from google_tasks_to_todoist.recurrence import Rule, parse_interval
 
 
@@ -110,8 +110,8 @@ def occurrence(id, start, status='needsAction', rule='r1', **extra):
 
 
 def convert(tasks, recurrences, include_completed=False):
-    return map_google_tasks_to_todoist_tasks(
-        tasks, 1, 4, include_completed, timezone.utc, recurrences=recurrences, today=TODAY)
+    options = ExportOptions(1, 4, include_completed, timezone.utc, today=TODAY)
+    return map_google_tasks_to_todoist_tasks(tasks, options, recurrences)
 
 
 def rule(interval, first='2026-01-01', end=None, tz='Asia/Jerusalem', **extra):

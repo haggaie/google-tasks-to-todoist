@@ -1,7 +1,7 @@
 import argparse
 import logging
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from .converter import convert_google_tasks_to_todoist
+from .converter import ExportOptions, convert_google_tasks_to_todoist
 
 def main():
     parser = argparse.ArgumentParser(description="Convert Google Tasks JSON to Todoist CSV.")
@@ -23,7 +23,14 @@ def main():
 
     logging.basicConfig(format='%(levelname)s: %(message)s', level=logging.WARNING)
 
-    convert_google_tasks_to_todoist(args.input_file, args.starred_priority, args.non_starred_priority, args.include_completed, timezone, args.use_deadlines)
+    options = ExportOptions(
+        starred_priority=args.starred_priority,
+        non_starred_priority=args.non_starred_priority,
+        include_completed=args.include_completed,
+        timezone=timezone,
+        use_deadlines=args.use_deadlines,
+    )
+    convert_google_tasks_to_todoist(args.input_file, options)
 
 if __name__ == "__main__":
     main()
